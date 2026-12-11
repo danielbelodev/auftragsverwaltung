@@ -13,6 +13,7 @@ EnsureDatabase.For.SqlDatabase(cs);
 var upgrader = DeployChanges.To
     .SqlDatabase(cs)
     .WithScriptsEmbeddedInAssembly(Assembly.GetExecutingAssembly())
+    .WithTransactionPerScript()
     .LogToConsole()
     .Build();
 
