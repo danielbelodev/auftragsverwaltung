@@ -17,7 +17,8 @@ CREATE TABLE dbo.artikel (
     aktiv bit NOT NULL CONSTRAINT DF_artikel_aktiv DEFAULT(1),
     CONSTRAINT PK_artikel PRIMARY KEY (artikel_id),
     CONSTRAINT UQ_artikel_artikel_nummer UNIQUE (artikel_nummer),
-    CONSTRAINT CK_artikel_verkaufspreis_nicht_negativ CHECK(verkaufspreis >=0)
+    CONSTRAINT CK_artikel_verkaufspreis_nicht_negativ CHECK(verkaufspreis >=0),
+    CONSTRAINT CK_artikel_einkaufspreis_nicht_negativ CHECK (einkaufspreis >= 0)
 );
 
 CREATE TABLE dbo.lagerort (
@@ -40,7 +41,7 @@ CREATE TABLE dbo.auftrag_status (
     status_code nvarchar(20) NOT NULL,
     bezeichnung nvarchar(50) NOT NULL,
     sortierung tinyint NOT NULL,
-    ist_abgeschlossen bit NOT NULL CONSTRAINT DF_auftrag_status_abgeschlossen DEFAULT(0),
+    ist_abgeschlossen bit NOT NULL CONSTRAINT DF_auftrag_status_ist_abgeschlossen DEFAULT(0),
     CONSTRAINT PK_auftrag_status PRIMARY KEY (status_code)
 );
 
