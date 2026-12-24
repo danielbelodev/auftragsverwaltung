@@ -1,0 +1,125 @@
+Table kunde {
+  kunde_id integer [pk, increment]
+  name nvarchar(100) [not null]
+  strasse nvarchar(100)
+  telefon nvarchar(30)
+  email nvarchar(100)
+  ort nvarchar(100)
+  plz nvarchar(10)
+  aktiv bit [not null, default: 1]
+}
+
+Table mitarbeiter {
+  mitarbeiter_id integer [pk, increment]
+  name nvarchar(100) [not null]
+  arbeitet_seit date
+  position nvarchar(50)
+  aktiv bit [not null, default: 1]
+}
+
+Table taetigkeitsart {  // später Temporal Table
+  taetigkeitsart_id integer [pk, increment]
+  bezeichnung nvarchar(100) [not null, unique]
+  stundensatz decimal(19,4) [not null]
+  aktiv bit [not null, default: 1]
+}
+
+Table artikel {
+  artikel_id integer [pk, increment]
+  artikel_nummer nvarchar(50) [not null, unique]
+  bezeichnung nvarchar(200) [not null]
+  einheit nvarchar(10) [not null]
+  einkaufspreis decimal(19,4)
+  verkaufspreis decimal(19,4) [not null]
+  aktiv bit [not null, default: 1]
+}
+
+Table lagerort {
+  lagerort_id integer [pk, increment]
+  bezeichnung nvarchar(100) [not null]
+}
+
+Table auftrag_status {  // Lookup mit sprechendem Code als PK, kein IDENTITY
+  status_code nvarchar(20) [pk]  // offen, in_arbeit, abgeschlossen, storniert
+  bezeichnung nvarchar(50) [not null]
+  sortierung tinyint [not null]
+  ist_abgeschlossen bit [not null, default: 0]
+}
+
+Table auftrag {
+  auftrag_id integer [pk, increment]
+  auftragsnummer nvarchar(20) [not null, unique]
+  titel nvarchar(100) [not null]
+  beschreibung nvarchar(300)
+  kunde_id integer [not null]
+  angelegt_am datetime2 [not null, default: `SYSUTCDATETIME()`]
+  beendet_am datetime2
+  status_code nvarchar(20) [not null, default: 'offen']
+}
+
+Table zeitbuchung {
+  zeitbuchung_id integer [pk, increment]
+  auftrag_id integer [not null]
+  mitarbeiter_id integer [not null]
+  taetigkeitsart_id integer [not null]
+  beginn datetime2 [not null]
+  ende datetime2  // NULL = läuft noch
+  taetigkeitsbeschreibung nvarchar(300)
+  stundensatz decimal(19,4) [not null]  // Snapshot, kein FK
+  verrechenbar bit [not null, default: 1]
+}
+
+Table materialentnahme {
+  materialentnahme_id integer [pk, increment]
+  auftrag_id integer [not null]
+  artikel_id integer [not null]
+  mitarbeiter_id integer [not null]
+  lagerort_id integer [not null]
+  menge decimal(12,3) [not null]
+  einzelpreis decimal(19,4) [not null]  // Snapshot, kein FK
+  zeitpunkt datetime2 [not null]
+}
+
+Table lagerbestand {
+  lagerbestand_id integer [pk, increment]
+  artikel_id integer [not null]
+  lagerort_id integer [not null]
+  menge decimal(12,3) [not null]
+
+  indexes {
+    (artikel_id, lagerort_id) [unique, name: "UQ_lagerbestand_artikel_lagerort"]
+  }
+
+  Note: 'CHECK: menge >= 0'
+}
+
+Table lagerbewegung {
+  lagerbewegung_id integer [pk, increment]
+  artikel_id integer [not null]
+  lagerort_id integer [not null]
+  materialentnahme_id integer  // NULL bei Zugang, Inventur usw.
+  menge decimal(12,3) [not null]  // negativ = Abgang
+  zeitpunkt datetime2 [not null]
+  bewegungsart nvarchar(20) [not null]  // per CHECK abgesichert (siehe Note)
+
+  Note: 'CHECK: ZUGANG, ENTNAHME, RETOURE, INVENTUR, UMLAGERUNG, BRUCH'
+}
+
+Ref: auftrag.kunde_id ?> kunde.kunde_id
+Ref: auftrag.status_code ?> auftrag_status.status_code
+
+Ref: zeitbuchung.auftrag_id ?> auftrag.auftrag_id
+Ref: zeitbuchung.mitarbeiter_id ?> mitarbeiter.mitarbeiter_id
+Ref: zeitbuchung.taetigkeitsart_id ?> taetigkeitsart.taetigkeitsart_id
+
+Ref: materialentnahme.auftrag_id ?> auftrag.auftrag_id
+Ref: materialentnahme.artikel_id ?> artikel.artikel_id
+Ref: materialentnahme.mitarbeiter_id ?> mitarbeiter.mitarbeiter_id
+Ref: materialentnahme.lagerort_id ?> lagerort.lagerort_id
+
+Ref: lagerbestand.artikel_id ?> artikel.artikel_id
+Ref: lagerbestand.lagerort_id ?> lagerort.lagerort_id
+
+Ref: lagerbewegung.artikel_id ?> artikel.artikel_id
+Ref: lagerbewegung.lagerort_id ?> lagerort.lagerort_id
+Ref: lagerbewegung.materialentnahme_id ?>? materialentnahme.materialentnahme_id  // optional

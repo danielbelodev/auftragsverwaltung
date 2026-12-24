@@ -1,0 +1,46 @@
+# Checkliste
+
+Eine Tabelle ist fertig, wenn der Migrator durchläuft, die Constraints
+mit einem Fehlerfall getestet sind und alles committet ist.
+
+## Schema
+
+### 0001 Kunde
+- [x] kunde
+
+### 0002 Stammdaten
+- [x] mitarbeiter
+- [x] artikel
+- [x] lagerort
+- [x] taetigkeitsart
+- [x] auftrag_status (inkl. 4 Startwerte)
+
+### 0003 Auftrag
+- [ ] auftrag
+
+### 0004 Buchungen
+- [ ] zeitbuchung
+- [ ] materialentnahme
+
+### 0005 Lager
+- [ ] lagerbestand
+- [ ] lagerbewegung
+
+## Datenbanklogik
+- [ ] Seed-Daten
+- [ ] Temporal Table für taetigkeitsart
+- [ ] Entnahme-Prozedur
+- [ ] Entnahme mit zwei parallelen Sessions getestet
+- [ ] Kalkulations-View
+- [ ] Auswertungen mit Window Functions
+- [ ] Indizes mit Ausführungsplan-Vergleich
+
+## API und Frontend
+- [ ] Web API
+- [ ] Angular
+
+## Doku
+- [ ] README mit getestetem Schnellstart
+- [x] ERD aktuell (PNG und DBML)
+- [x] entscheidungen.md
+- [x] konventionen.md

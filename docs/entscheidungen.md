@@ -79,3 +79,12 @@ Hier steht, warum das Projekt so gebaut ist, wie es gebaut ist. Einträge werden
 
 **Entscheidung:** Keine Seriennummernverwaltung (Artikel sind mengengeführt), Arbeitsstunden sind kein Artikel, Mengen sind `decimal(12,3)`, damit auch Meter oder Liter möglich sind. Der Auftrag hat keinen Status "zugewiesen" und deshalb keine `mitarbeiter_id`.
 **Warum:** Das hält die Kalkulations-View und die Entnahme-Prozedur überschaubar. Wer gearbeitet hat, steht in den Zeitbuchungen.
+
+## 010 – Auftrag hat eine ID und eine Auftragsnummer
+*2026-12-24 · betrifft: auftrag*
+
+**Entscheidung:** `auftrag_id` ist der technische Schlüssel, `auftragsnummer` die Nummer für den Kunden. Sie ist mit UNIQUE abgesichert.  
+**Warum:**
+- Andere Tabellen verweisen auf die ID. Ändert sich das Format der Auftragsnummer, bleiben diese Verweise gültig.
+- Der Kunde bekommt eine lesbare Nummer wie „2026-0042“ statt einer internen ID.
+**Verworfen:** Nur die Auftragsnummer als Schlüssel. Jede Änderung daran würde alle verknüpften Tabellen betreffen.  
