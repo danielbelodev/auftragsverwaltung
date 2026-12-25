@@ -23,8 +23,8 @@ mit einem Fehlerfall getestet sind und alles committet ist.
 - [x] materialentnahme
 
 ### 0005 Lager
-- [ ] lagerbestand
-- [ ] lagerbewegung
+- [x] lagerbestand
+- [x] lagerbewegung
 
 ## Datenbanklogik
 - [ ] Seed-Daten
