@@ -16,11 +16,11 @@ mit einem Fehlerfall getestet sind und alles committet ist.
 - [x] auftrag_status (inkl. 4 Startwerte)
 
 ### 0003 Auftrag
-- [ ] auftrag
+- [x] auftrag
 
 ### 0004 Buchungen
-- [ ] zeitbuchung
-- [ ] materialentnahme
+- [x] zeitbuchung
+- [x] materialentnahme
 
 ### 0005 Lager
 - [ ] lagerbestand
