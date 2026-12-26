@@ -26,11 +26,14 @@ mit einem Fehlerfall getestet sind und alles committet ist.
 - [x] lagerbestand
 - [x] lagerbewegung
 
+### 0006 Entnahme-Check
+- [x] Entnahme nur mit Beleg und negativer Menge
+
 ## Datenbanklogik
 - [ ] Seed-Daten
 - [ ] Temporal Table für taetigkeitsart
-- [ ] Entnahme-Prozedur
-- [ ] Entnahme mit zwei parallelen Sessions getestet
+- [x] Entnahme-Prozedur
+- [x] Entnahme mit zwei parallelen Sessions getestet
 - [ ] Kalkulations-View
 - [ ] Auswertungen mit Window Functions
 - [ ] Indizes mit Ausführungsplan-Vergleich

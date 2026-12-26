@@ -6,60 +6,73 @@ Hier steht, warum das Projekt so gebaut ist, wie es gebaut ist. Einträge werden
 *2026-12-11 · betrifft: db/migrations, src/Migrator*
 
 **Entscheidung:** Das Schema entsteht aus handgeschriebenen, nummerierten `.sql`-Skripten, die DbUp der Reihe nach ausführt. EF Core wird nicht für Migrationen verwendet.
+
 **Warum:**
 - Stored Procedures, Temporal Tables, Views, gezielte Indizes und CHECK-Constraints lassen sich aus C#-Modellklassen nicht ableiten.
 - Das Repo zeigt lesbare, kommentierte DDL statt generiertem Code.
-- Constraints haben feste, von mir vergebene Namen. Dadurch sind Migrationen auf jeder frischen Datenbank reproduzierbar.
+- Constraints haben feste, von mir vergebene Namen. Dadurch sind Migrationen auf jeder frischen Datenbank reproduzierbar.  
+
 **Verworfen:** EF Core Migrations. Alles Wesentliche hätte ich als SQL in C#-Strings verpacken müssen.
 
 ## 002 – Preise und Stundensatz als Snapshot in der Buchungszeile
 *2026-12-11 · betrifft: zeitbuchung.stundensatz, materialentnahme.einzelpreis*
 
 **Entscheidung:** Beim Buchen werden Stundensatz bzw. Einzelpreis in die Zeile kopiert. Es gibt keinen Fremdschlüssel auf den aktuellen Preis.
+
 **Warum:**
 - Eine abgeschlossene Abrechnung darf sich nicht ändern, wenn später Preise angepasst werden.
-- Die Historie in den Temporal Tables dient der Nachvollziehbarkeit, nicht der Kalkulation.
+- Die Historie in den Temporal Tables dient der Nachvollziehbarkeit, nicht der Kalkulation.  
+
 **Verworfen:** Live-Referenz auf den aktuellen Preis. Alte Aufträge würden rückwirkend teurer oder billiger.
 
 ## 003 – Lagerbestand als materialisierte Menge
 *2026-12-11 · betrifft: lagerbestand*
 
 **Entscheidung:** Der Bestand steht pro (artikel_id, lagerort_id) in einer eigenen Zeile mit `CHECK (menge >= 0)` und `UNIQUE (artikel_id, lagerort_id)`.
+
 **Warum:**
 - Ein CHECK kann keine Summe über eine andere Tabelle auswerten, `SUM(lagerbewegung.menge) >= 0` ist also nicht möglich.
-- Der UNIQUE macht die Zeile eindeutig adressierbar, das braucht die Sperrlogik (UPDLOCK/HOLDLOCK) der Entnahme-Prozedur.
+- Der UNIQUE macht die Zeile eindeutig adressierbar, das braucht die Sperrlogik (UPDLOCK/HOLDLOCK) der Entnahme-Prozedur.  
+
 **Verworfen:** Bestand nur als Summe der Bewegungen berechnen. Dann gäbe es keinen Constraint gegen negative Bestände und keine Zeile zum Sperren.
 
 ## 004 – Lagerbewegung als Journal, Materialentnahme als Beleg
 *2026-12-11 · betrifft: lagerbewegung, materialentnahme*
 
 **Entscheidung:** `materialentnahme` ist der auftragsbezogene Beleg mit Preis. `lagerbewegung` ist das Journal mit vorzeichenbehafteten Mengen. Die Bewegung verweist optional auf ihre Entnahme (`materialentnahme_id`, nullable).
+
 **Warum:**
 - Bestand ändert sich auch ohne Auftrag: Zugang, Retoure, Inventur, Umlagerung, Bruch.
 - `SUM(lagerbewegung.menge)` muss dem Wert in `lagerbestand` entsprechen. So lässt sich der Bestand jederzeit prüfen.
-- Eine Entnahme schreibt in einer Transaktion in alle drei Tabellen.
+- Eine Entnahme schreibt in einer Transaktion in alle drei Tabellen.  
+
 **Verworfen:** Eine einzige Tabelle. Sie bräuchte Spalten, die mal Pflicht und mal verboten sind (Auftrag, Preis).
 
 ## 005 – Soft Delete bei Stammdaten
 *2026-12-11 · betrifft: kunde, artikel, mitarbeiter, taetigkeitsart*
 
 **Entscheidung:** Statt zu löschen, wird `aktiv = 0` gesetzt. Das Flag filtert nur Auswahllisten, nie Auswertungen oder Historie.
-**Warum:** Historische Aufträge hängen per Fremdschlüssel an diesen Daten und müssen in Zukunft dieselbe Zahl liefern.
+
+**Warum:** Historische Aufträge hängen per Fremdschlüssel an diesen Daten und müssen in Zukunft dieselbe Zahl liefern.  
+
 **Verworfen:** `DELETE`. Der Fremdschlüssel verhindert es, und eine Kaskade würde Abrechnungen zerstören.
 
 ## 006 – Kein direkter Fremdschlüssel von Buchungen auf den Kunden
 *2026-12-11 · betrifft: zeitbuchung, materialentnahme*
 
 **Entscheidung:** Der Kunde hängt nur am Auftrag. Buchungen erreichen ihn über `auftrag_id`.
+
 **Warum:** Ein zweiter Weg zur selben Information könnte sich irgendwann widersprechen.
 
 ## 007 – Stundensatz hängt an der Tätigkeitsart
 *2026-12-11 · betrifft: taetigkeitsart, zeitbuchung*
 
 **Entscheidung:** Der Satz liegt in `taetigkeitsart` (Temporal Table). Die Zeitbuchung verweist auf die Tätigkeitsart und kopiert den Satz zusätzlich als Snapshot (siehe 002).
+
 **Warum:**
 - Der Kunde zahlt für die Leistung (Montage, Anfahrt, Beratung), nicht für die Person.
-- Am Mitarbeiter würde dieselbe Anfahrt je nach Techniker unterschiedlich viel kosten.
+- Am Mitarbeiter würde dieselbe Anfahrt je nach Techniker unterschiedlich viel kosten.  
+
 **Verworfen:**
 - Satz am Mitarbeiter: fachlich schief, und eine Gehaltsänderung würde zur Preisänderung.
 - Matrix Mitarbeiter × Tätigkeitsart: flexibler, aber eine Extra-Tabelle samt Fallback-Logik ohne Anwendungsfall im Projekt.
@@ -68,23 +81,50 @@ Hier steht, warum das Projekt so gebaut ist, wie es gebaut ist. Einträge werden
 *2026-12-11 · betrifft: auftrag_status, lagerbewegung.bewegungsart*
 
 **Entscheidung:** Werte, auf die der Code hart verzweigt, bekommen einen CHECK (`bewegungsart`). Werte mit Zusatzinfos oder Anzeige im Frontend bekommen eine Lookup-Tabelle (`auftrag_status`). Deren Primärschlüssel ist ein sprechender Code, kein IDENTITY.
+
 **Warum:**
 - Die Entnahme-Prozedur verzweigt auf `bewegungsart`. Eine neue Art bedeutet ohnehin neuen Code und eine Migration.
 - Der Status braucht Bezeichnung, Sortierung und `ist_abgeschlossen` und landet im Dropdown.
-- Mit Codes wie `'offen'` steht in Views und Prozeduren etwas Lesbares statt `status_id = 3`.
+- Mit Codes wie `'offen'` steht in Views und Prozeduren etwas Lesbares statt `status_id = 3`.  
+
 **Verworfen:** Überall dieselbe Lösung. Für `bewegungsart` wäre die Lookup-Tabelle Flexibilität ohne Gegenwert, für den Status wäre der CHECK zu knapp.
 
 ## 009 – Scope-Grenzen
 *2026-12-11*
 
 **Entscheidung:** Keine Seriennummernverwaltung (Artikel sind mengengeführt), Arbeitsstunden sind kein Artikel, Mengen sind `decimal(12,3)`, damit auch Meter oder Liter möglich sind. Der Auftrag hat keinen Status "zugewiesen" und deshalb keine `mitarbeiter_id`.
+
 **Warum:** Das hält die Kalkulations-View und die Entnahme-Prozedur überschaubar. Wer gearbeitet hat, steht in den Zeitbuchungen.
 
 ## 010 – Auftrag hat eine ID und eine Auftragsnummer
 *2026-12-24 · betrifft: auftrag*
 
 **Entscheidung:** `auftrag_id` ist der technische Schlüssel, `auftragsnummer` die Nummer für den Kunden. Sie ist mit UNIQUE abgesichert.  
+
 **Warum:**
-- Andere Tabellen verweisen auf die ID. Ändert sich das Format der Auftragsnummer, bleiben diese Verweise gültig.
+- Andere Tabellen verweisen auf die ID. Ändert sich das Format der Auftragsnummer, bleiben diese Verweise gültig.  
 - Der Kunde bekommt eine lesbare Nummer wie „2026-0042“ statt einer internen ID.
+
 **Verworfen:** Nur die Auftragsnummer als Schlüssel. Jede Änderung daran würde alle verknüpften Tabellen betreffen.  
+
+## 011 – Jede Entnahme braucht einen Beleg
+*2026-12-26 · betrifft: lagerbewegung*
+
+**Entscheidung:** Bei `ENTNAHME` muss `materialentnahme_id` gefüllt und `menge` negativ sein. Ein CHECK erzwingt das.
+
+**Warum:** Sonst könnte Material verschwinden, ohne dass es einem Auftrag verrechnet wird.
+
+**Verworfen:** Nur in der Prozedur prüfen. Ein direktes INSERT würde die Regel umgehen.
+
+## 012 – Entnahme als Stored Procedure mit UPDLOCK
+*2026-12-26 · betrifft: material_entnehmen*
+
+**Entscheidung:** Entnahmen laufen über `dbo.material_entnehmen`. Sie sperrt die Bestandszeile und schreibt Beleg, Bewegung und Bestand in einer Transaktion. Auf abgeschlossene Aufträge und inaktive Artikel wird nicht gebucht.
+
+**Warum:**  
+- Wollen zwei Techniker gleichzeitig das letzte Teil, wartet der zweite und bekommt eine klare Meldung.
+- Der Preis kommt aus `artikel` und kann nicht falsch übergeben werden.  
+
+**Verworfen:**  
+- Logik in C#: Andere Zugriffe auf die Datenbank könnten sie umgehen.
+- Ein einzelnes `UPDATE ... WHERE menge >= @menge`: kürzer und auch sicher, unterscheidet aber nicht zwischen „kein Bestand“ und „zu wenig“.
