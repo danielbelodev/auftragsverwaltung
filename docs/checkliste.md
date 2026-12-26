@@ -30,7 +30,7 @@ mit einem Fehlerfall getestet sind und alles committet ist.
 - [x] Entnahme nur mit Beleg und negativer Menge
 
 ## Datenbanklogik
-- [ ] Seed-Daten
+- [x] Seed-Daten
 - [ ] Temporal Table für taetigkeitsart
 - [x] Entnahme-Prozedur
 - [x] Entnahme mit zwei parallelen Sessions getestet
