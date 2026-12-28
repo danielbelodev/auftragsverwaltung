@@ -137,3 +137,45 @@ Hier steht, warum das Projekt so gebaut ist, wie es gebaut ist. Einträge werden
 **Warum:** Drei Buchungen zu 20 Minuten sind eine Stunde und müssen bei 85 € auch 85,00 € kosten.
 
 **Verworfen:** Jede Buchung einzeln runden. Dann wären es 3 × 28,33 € = 84,99 €.
+
+## 014 – Aufträge werden über eine Prozedur abgeschlossen
+*2026-12-28 · betrifft: auftrag_abschliessen, auftrag.beendet_am*
+
+**Entscheidung:** `dbo.auftrag_abschliessen` setzt Status und Enddatum immer zusammen, auch beim Stornieren. Läuft noch eine Zeitbuchung, wird der Auftrag nicht abgeschlossen.
+
+**Warum:**
+- Vorher konnte ein Auftrag abgeschlossen sein, ohne dass ein Enddatum gesetzt war.
+- Die Kalkulation zählt nur beendete Zeitbuchungen. Bei einer laufenden würde die Arbeitszeit auf der Rechnung fehlen.
+
+**Verworfen:** Ein CHECK auf `auftrag`. Er sieht `ist_abgeschlossen` in `auftrag_status` nicht, die Statuscodes müssten also doppelt gepflegt werden.
+
+**Grenze:** Ein direktes `UPDATE` kann die Prozedur noch umgehen. Das ändert sich mit einem eigenen Datenbank-User für die API, der nur `EXECUTE` und `SELECT` darf.
+
+## 015 – Zeit wird wie Material über Prozeduren gebucht
+*2026-12-28 · betrifft: zeit_buchen, zeit_beenden*
+
+**Entscheidung:** `dbo.zeit_buchen` prüft den Auftrag und holt den Stundensatz aus `taetigkeitsart`. `dbo.zeit_beenden` beendet eine laufende Buchung.
+
+**Warum:**
+- Für Zeit gelten dieselben Regeln wie für Material (siehe 012): nichts auf abgeschlossene Aufträge, kein Preis vom Aufrufer.
+- `zeit_buchen` sperrt den Auftrag mit UPDLOCK, genau wie `auftrag_abschliessen`. So wartet einer auf den anderen, und beim Abschließen kann keine laufende Buchung dazwischenkommen.
+
+**Verworfen:** Nur HOLDLOCK wie bei der Entnahme. Eine solche Lesesperre ist mit UPDLOCK verträglich, zwischen Prüfung und Abschluss könnte also noch eine Buchung entstehen.
+
+## 016 – Entnahmen lassen sich nicht stornieren
+*2026-12-28 · betrifft: materialentnahme, auftrag_kalkulation*
+
+**Entscheidung:** Es gibt keine Prozedur, die eine falsche Entnahme rückgängig macht. Das ist eine Scope-Grenze wie in 009.
+
+**Warum:** Ein sauberes Storno braucht einen Gegenbeleg, eine Rückbuchung ins Lager und eine Kalkulation, die beides verrechnet. Für das Ziel des Projekts bringt das wenig Neues.
+
+**Folge:** Eine falsche Entnahme bleibt in der Kalkulation. Eine `RETOURE` im Journal korrigiert nur das Lager, nicht den Betrag für den Kunden.
+
+## 017 – Indizes nur für gemessene Abfragen
+*2026-12-28 · betrifft: zeitbuchung, materialentnahme, lagerbewegung*
+
+**Entscheidung:** Drei Indizes mit INCLUDE-Spalten, für die Kalkulation eines Auftrags und den Bestandsverlauf. Die Messwerte stehen in [indizes.md](indizes.md).
+
+**Warum:** Die Kalkulation eines Auftrags liest damit 2 statt 245 Seiten aus `zeitbuchung`.
+
+**Verworfen:** Ein Index auf jeden Fremdschlüssel. Jeder Index macht das Buchen etwas langsamer, ohne Abfrage dahinter lohnt sich das nicht.

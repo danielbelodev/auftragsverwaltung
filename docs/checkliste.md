@@ -35,10 +35,14 @@ mit einem Fehlerfall getestet sind und alles committet ist.
 - [x] Entnahme-Prozedur
 - [x] Entnahme mit zwei parallelen Sessions getestet
 - [x] Kalkulations-View
-- [ ] Auswertungen mit Window Functions
-- [ ] Indizes mit Ausführungsplan-Vergleich
+- [x] Auftrag abschließen per Prozedur
+- [x] Zeit buchen und beenden per Prozedur
+- [x] Generierte Daten für Auswertungen
+- [x] Auswertungen mit Window Functions
+- [x] Indizes mit Ausführungsplan-Vergleich
 
 ## API und Frontend
+- [ ] Eigener Datenbank-User statt sa (nur EXECUTE und SELECT)
 - [ ] Web API
 - [ ] Angular
 
