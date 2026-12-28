@@ -31,7 +31,7 @@ mit einem Fehlerfall getestet sind und alles committet ist.
 
 ## Datenbanklogik
 - [x] Seed-Daten
-- [ ] Temporal Table für taetigkeitsart
+- [x] Temporal Table für taetigkeitsart
 - [x] Entnahme-Prozedur
 - [x] Entnahme mit zwei parallelen Sessions getestet
 - [x] Kalkulations-View

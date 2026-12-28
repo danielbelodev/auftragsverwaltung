@@ -17,7 +17,7 @@ Table mitarbeiter {
   aktiv bit [not null, default: 1]
 }
 
-Table taetigkeitsart {  // später Temporal Table
+Table taetigkeitsart {  // Temporal Table, Historie in taetigkeitsart_historie
   taetigkeitsart_id integer [pk, increment]
   bezeichnung nvarchar(100) [not null, unique]
   stundensatz decimal(19,4) [not null]

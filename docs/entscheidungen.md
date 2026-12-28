@@ -8,11 +8,11 @@ Hier steht, warum das Projekt so gebaut ist, wie es gebaut ist. Einträge werden
 **Entscheidung:** Das Schema entsteht aus handgeschriebenen, nummerierten `.sql`-Skripten, die DbUp der Reihe nach ausführt. EF Core wird nicht für Migrationen verwendet.
 
 **Warum:**
-- Stored Procedures, Temporal Tables, Views, gezielte Indizes und CHECK-Constraints lassen sich aus C#-Modellklassen nicht ableiten.
+- Der Schwerpunkt liegt auf SQL. Prozeduren und Views müsste ich auch in EF Core als SQL schreiben, nur eingepackt in C#-Strings.
 - Das Repo zeigt lesbare, kommentierte DDL statt generiertem Code.
-- Constraints haben feste, von mir vergebene Namen. Dadurch sind Migrationen auf jeder frischen Datenbank reproduzierbar.  
+- Ich sehe und bestimme jede Anweisung, die auf der Datenbank läuft.
 
-**Verworfen:** EF Core Migrations. Alles Wesentliche hätte ich als SQL in C#-Strings verpacken müssen.
+**Verworfen:** **Verworfen:** EF Core Migrations. Sie können Tabellen, Indizes, CHECKs und Temporal Tables aus C#-Klassen erzeugen, das Schema wäre dann aber über C#-Code verteilt statt direkt als SQL lesbar.
 
 ## 002 – Preise und Stundensatz als Snapshot in der Buchungszeile
 *2026-12-11 · betrifft: zeitbuchung.stundensatz, materialentnahme.einzelpreis*
@@ -21,7 +21,7 @@ Hier steht, warum das Projekt so gebaut ist, wie es gebaut ist. Einträge werden
 
 **Warum:**
 - Eine abgeschlossene Abrechnung darf sich nicht ändern, wenn später Preise angepasst werden.
-- Die Historie in den Temporal Tables dient der Nachvollziehbarkeit, nicht der Kalkulation.  
+- Die Historie der Stundensätze (`taetigkeitsart_historie`) dient der Nachvollziehbarkeit, nicht der Kalkulation.  
 
 **Verworfen:** Live-Referenz auf den aktuellen Preis. Alte Aufträge würden rückwirkend teurer oder billiger.
 
@@ -80,10 +80,10 @@ Hier steht, warum das Projekt so gebaut ist, wie es gebaut ist. Einträge werden
 ## 008 – Lookup-Tabelle oder CHECK
 *2026-12-11 · betrifft: auftrag_status, lagerbewegung.bewegungsart*
 
-**Entscheidung:** Werte, auf die der Code hart verzweigt, bekommen einen CHECK (`bewegungsart`). Werte mit Zusatzinfos oder Anzeige im Frontend bekommen eine Lookup-Tabelle (`auftrag_status`). Deren Primärschlüssel ist ein sprechender Code, kein IDENTITY.
+**Entscheidung:** Werte, die fest im SQL-Code stehen, bekommen einen CHECK (`bewegungsart`). Werte mit Zusatzinfos oder Anzeige im Frontend bekommen eine Lookup-Tabelle (`auftrag_status`). Deren Primärschlüssel ist ein sprechender Code, kein IDENTITY.
 
 **Warum:**
-- Die Entnahme-Prozedur verzweigt auf `bewegungsart`. Eine neue Art bedeutet ohnehin neuen Code und eine Migration.
+- `ENTNAHME` steht fest in der Entnahme-Prozedur und in einem CHECK. Eine neue Art bedeutet meist ohnehin neuen Code und eine Migration.
 - Der Status braucht Bezeichnung, Sortierung und `ist_abgeschlossen` und landet im Dropdown.
 - Mit Codes wie `'offen'` steht in Views und Prozeduren etwas Lesbares statt `status_id = 3`.  
 
