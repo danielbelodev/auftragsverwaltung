@@ -12,7 +12,7 @@ Hier steht, warum das Projekt so gebaut ist, wie es gebaut ist. Einträge werden
 - Das Repo zeigt lesbare, kommentierte DDL statt generiertem Code.
 - Ich sehe und bestimme jede Anweisung, die auf der Datenbank läuft.
 
-**Verworfen:** **Verworfen:** EF Core Migrations. Sie können Tabellen, Indizes, CHECKs und Temporal Tables aus C#-Klassen erzeugen, das Schema wäre dann aber über C#-Code verteilt statt direkt als SQL lesbar.
+**Verworfen:** EF Core Migrations. Sie können Tabellen, Indizes, CHECKs und Temporal Tables aus C#-Klassen erzeugen, das Schema wäre dann aber über C#-Code verteilt statt direkt als SQL lesbar.
 
 ## 002 – Preise und Stundensatz als Snapshot in der Buchungszeile
 *2026-12-11 · betrifft: zeitbuchung.stundensatz, materialentnahme.einzelpreis*
@@ -128,3 +128,12 @@ Hier steht, warum das Projekt so gebaut ist, wie es gebaut ist. Einträge werden
 **Verworfen:**  
 - Logik in C#: Andere Zugriffe auf die Datenbank könnten sie umgehen.
 - Ein einzelnes `UPDATE ... WHERE menge >= @menge`: kürzer und auch sicher, unterscheidet aber nicht zwischen „kein Bestand“ und „zu wenig“.
+
+## 013 – Gerundet wird erst in der Summe
+*2026-12-28 · betrifft: auftrag_kalkulation*
+
+**Entscheidung:** Zeit- und Materialkosten werden pro Auftrag exakt summiert und dann je einmal auf Cent gerundet.
+
+**Warum:** Drei Buchungen zu 20 Minuten sind eine Stunde und müssen bei 85 € auch 85,00 € kosten.
+
+**Verworfen:** Jede Buchung einzeln runden. Dann wären es 3 × 28,33 € = 84,99 €.

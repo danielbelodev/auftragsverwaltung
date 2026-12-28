@@ -43,7 +43,7 @@ mit einem Fehlerfall getestet sind und alles committet ist.
 - [ ] Angular
 
 ## Doku
-- [ ] README mit getestetem Schnellstart
+- [x] README mit getestetem Schnellstart
 - [x] ERD aktuell (PNG und DBML)
 - [x] entscheidungen.md
 - [x] konventionen.md
