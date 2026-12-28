@@ -34,7 +34,7 @@ mit einem Fehlerfall getestet sind und alles committet ist.
 - [ ] Temporal Table für taetigkeitsart
 - [x] Entnahme-Prozedur
 - [x] Entnahme mit zwei parallelen Sessions getestet
-- [ ] Kalkulations-View
+- [x] Kalkulations-View
 - [ ] Auswertungen mit Window Functions
 - [ ] Indizes mit Ausführungsplan-Vergleich
 
