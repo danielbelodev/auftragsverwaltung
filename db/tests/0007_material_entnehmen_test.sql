@@ -10,8 +10,8 @@ DECLARE @kunde_id int = SCOPE_IDENTITY();
 INSERT INTO dbo.auftrag (auftragsnummer, titel, kunde_id)
 VALUES (N'TEST-0007-A', N'Heizung kaputt', @kunde_id);
 DECLARE @auftrag_id int = SCOPE_IDENTITY();
-INSERT INTO dbo.auftrag (auftragsnummer, titel, kunde_id, status_code)
-VALUES (N'TEST-0007-B', N'Schon fertig', @kunde_id, N'abgeschlossen');
+INSERT INTO dbo.auftrag (auftragsnummer, titel, kunde_id, status_code, angelegt_am, beendet_am)
+VALUES (N'TEST-0007-B', N'Schon fertig', @kunde_id, N'abgeschlossen', '2026-01-02T08:00:00', '2026-01-02T16:00:00');
 DECLARE @auftrag_zu_id int = SCOPE_IDENTITY();
 INSERT INTO dbo.mitarbeiter (name) VALUES (N'TEST Techniker');
 DECLARE @mitarbeiter_id int = SCOPE_IDENTITY();
