@@ -10,7 +10,7 @@ gleichzeitig das letzte Teil entnehmen. Eine Weboberfläche mit Angular ist gepl
 Das ist ein Lern- und Portfolio-Projekt, mit dem ich meine Kenntnisse in SQL Server, C#
 und Angular vertiefe. Für den produktiven Einsatz ist es nicht gedacht.
 
-**Status:** in Arbeit, siehe [Checkliste](docs/checkliste.md)
+**Status:** Datenbank fertig, Web API und Angular folgen, siehe [Checkliste](docs/checkliste.md)
 
 ## Stack
 - SQL Server 2022 (Docker)
@@ -29,7 +29,7 @@ und Angular vertiefe. Für den produktiven Einsatz ist es nicht gedacht.
 ## Datenmodell
 ![ERD](docs/erd.png)
 
-Das ERD zeigt das geplante Modell. Maßgeblich sind die Skripte in `db/migrations`.
+Das ERD zeigt die Tabellen ohne die Historie der Stundensätze. Maßgeblich sind die Skripte in `db/migrations`.
 
 ## Schnellstart
 Voraussetzungen: Docker mit Compose, .NET SDK 10 oder neuer und eine Bash
