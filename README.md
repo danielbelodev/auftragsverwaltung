@@ -10,12 +10,13 @@ gleichzeitig das letzte Teil entnehmen. Eine Weboberfläche mit Angular ist gepl
 Das ist ein Lern- und Portfolio-Projekt, mit dem ich meine Kenntnisse in SQL Server, C#
 und Angular vertiefe. Für den produktiven Einsatz ist es nicht gedacht.
 
-**Status:** Datenbank fertig, Web API und Angular folgen, siehe [Checkliste](docs/checkliste.md)
+**Status:** Datenbank fertig, Web API in Arbeit, Angular folgt, siehe [Checkliste](docs/checkliste.md)
 
 ## Stack
 - SQL Server 2022 (Docker)
 - Migrationen als SQL-Skripte mit DbUp (C#)
-- Geplant: ASP.NET Core Web API, Angular
+- ASP.NET Core Web API
+- Geplant: Angular
 
 ## Das Wichtigste zuerst
 - [Entnahme-Prozedur](db/migrations/0007_material_entnehmen.sql): bucht Beleg, Lagerbewegung und
@@ -35,8 +36,9 @@ Das ERD zeigt die Tabellen ohne die Historie der Stundensätze. Maßgeblich sind
 Voraussetzungen: Docker mit Compose, .NET SDK 10 oder neuer und eine Bash
 (unter Windows WSL). Alle Befehle im Hauptordner des Projekts ausführen.
 
-**1. Passwort festlegen:** `.env.example` nach `.env` kopieren und an beiden Stellen dasselbe
-Passwort eintragen (mindestens 8 Zeichen, Groß- und Kleinbuchstaben und Ziffern).
+**1. Passwörter festlegen:** `.env.example` nach `.env` kopieren und zwei Passwörter eintragen,
+eines für `sa` und eines für den API-User `auftrag_api`. Jedes kommt an zwei Stellen vor.
+Mindestens 12 Zeichen mit Groß- und Kleinbuchstaben und Ziffern, sonst nur `-` und `_`.
 
 ```bash
 cp .env.example .env
@@ -51,7 +53,9 @@ docker compose up -d
 **3. Datenbank anlegen und Migrationen ausführen:**
 
 ```bash
-MSSQL_CS=$(grep '^MSSQL_CS=' .env | cut -d= -f2-) dotnet run --project src/Migrator
+MSSQL_CS=$(grep '^MSSQL_CS=' .env | cut -d= -f2-) \
+MSSQL_API_PASSWORD=$(grep '^MSSQL_API_PASSWORD=' .env | cut -d= -f2-) \
+dotnet run --project src/Migrator
 ```
 
 **4. Hilfsfunktion für SQL-Skripte** anlegen. Sie gilt nur im aktuellen Terminal:
@@ -75,6 +79,15 @@ sql db/seed/seed_gross.sql   # optional: 20.000 generierte Aufträge für die Au
 ```bash
 sql db/auswertungen/umsatz_pro_monat.sql
 ```
+
+**7. API starten:**
+
+```bash
+MSSQL_API_CS=$(grep '^MSSQL_API_CS=' .env | cut -d= -f2-) dotnet run --project src/Api
+```
+
+Danach zeigt `http://localhost:5123/api/auftraege` die neuesten Aufträge und
+`http://localhost:5123/api/auftraege/1` einen Auftrag mit seiner Kalkulation.
 
 ## Tests
 Die Tests räumen ihre Daten selbst wieder auf. Ab 0007 melden sie jede Prüfung mit `OK` oder `FEHLER`:
