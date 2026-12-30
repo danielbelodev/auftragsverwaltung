@@ -33,6 +33,24 @@ app.MapGet("/api/auftraege", async (int seite = 1) =>
     return Results.Ok(auftraege);
 });
 
+// Ein Auftrag mit seiner Kalkulation
+app.MapGet("/api/auftraege/{id:int}", async (int id) =>
+{
+    await using var db = new SqlConnection(cs);
+    var auftrag = await db.QuerySingleOrDefaultAsync<AuftragDetail>(
+        """
+        SELECT a.auftrag_id, a.auftragsnummer, a.titel, a.beschreibung, a.status_code,
+               k.name AS kunde,
+               ka.zeitkosten, ka.materialkosten, ka.gesamt
+        FROM dbo.auftrag AS a
+        INNER JOIN dbo.kunde AS k ON k.kunde_id = a.kunde_id
+        INNER JOIN dbo.auftrag_kalkulation AS ka ON ka.auftrag_id = a.auftrag_id
+        WHERE a.auftrag_id = @id
+        """,
+        new { id });
+    return auftrag is null ? Results.NotFound() : Results.Ok(auftrag);
+});
+
 app.Run();
 return 0;
 
@@ -43,4 +61,12 @@ class AuftragZeile
     public string Titel { get; set; } = "";
     public string StatusCode { get; set; } = "";
     public string Kunde { get; set; } = "";
+}
+
+class AuftragDetail : AuftragZeile
+{
+    public string? Beschreibung { get; set; }
+    public decimal Zeitkosten { get; set; }
+    public decimal Materialkosten { get; set; }
+    public decimal Gesamt { get; set; }
 }
